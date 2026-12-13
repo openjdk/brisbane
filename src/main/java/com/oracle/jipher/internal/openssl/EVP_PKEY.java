@@ -248,6 +248,7 @@ public interface EVP_PKEY extends OsslSetParams {
     String PKEY_PARAM_ML_DSA_PREFER_SEED    = "ml-dsa.prefer_seed";     /* utf8_string */
     String PKEY_PARAM_ML_DSA_RETAIN_SEED    = "ml-dsa.retain_seed";     /* utf8_string */
     String PKEY_PARAM_ML_DSA_SEED           = PKEY_PARAM_ML_SEED;       /* octet_string */
+    String SIGNATURE_PARAM_MU               = "mu";                     /* int, 0 or 1 */
 
     /* ML-KEM parameters */
     String PKEY_PARAM_ML_KEM_IMPORT_PCT_TYPE = "ml-kem.import_pct_type"; /* utf8_string */

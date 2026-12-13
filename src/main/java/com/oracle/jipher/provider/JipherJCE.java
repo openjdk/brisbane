@@ -567,11 +567,14 @@ public final class JipherJCE extends Provider {
             putService("KeyFactory", "ML-DSA",
                     MlKeyFactory.MlDsaKeyFactory.class.getName(), MlKeyFactory.MlDsaKeyFactory::new);
             putService("KeyFactory", "ML-DSA-44",
-                    MlKeyFactory.MlDsaKeyFactory44.class.getName(), MlKeyFactory.MlDsaKeyFactory44::new);
+                    MlKeyFactory.MlDsaKeyFactory44.class.getName(), MlKeyFactory.MlDsaKeyFactory44::new,
+                    "2.16.840.1.101.3.4.3.17", "OID.2.16.840.1.101.3.4.3.17");
             putService("KeyFactory", "ML-DSA-65",
-                    MlKeyFactory.MlDsaKeyFactory65.class.getName(), MlKeyFactory.MlDsaKeyFactory65::new);
+                    MlKeyFactory.MlDsaKeyFactory65.class.getName(), MlKeyFactory.MlDsaKeyFactory65::new,
+                    "2.16.840.1.101.3.4.3.18", "OID.2.16.840.1.101.3.4.3.18");
             putService("KeyFactory", "ML-DSA-87",
-                    MlKeyFactory.MlDsaKeyFactory87.class.getName(), MlKeyFactory.MlDsaKeyFactory87::new);
+                    MlKeyFactory.MlDsaKeyFactory87.class.getName(), MlKeyFactory.MlDsaKeyFactory87::new,
+                    "2.16.840.1.101.3.4.3.19", "OID.2.16.840.1.101.3.4.3.19");
         }
 
         // KeyGenerator implementations
@@ -681,11 +684,14 @@ public final class JipherJCE extends Provider {
             putService("KeyPairGenerator", "ML-DSA",
                     KeyPairGen.MlDsa.class.getName(), KeyPairGen.MlDsa::new);
             putService("KeyPairGenerator", "ML-DSA-44",
-                    KeyPairGen.MlDsa44.class.getName(), KeyPairGen.MlDsa44::new);
+                    KeyPairGen.MlDsa44.class.getName(), KeyPairGen.MlDsa44::new,
+                    "2.16.840.1.101.3.4.3.17", "OID.2.16.840.1.101.3.4.3.17");
             putService("KeyPairGenerator", "ML-DSA-65",
-                    KeyPairGen.MlDsa65.class.getName(), KeyPairGen.MlDsa65::new);
+                    KeyPairGen.MlDsa65.class.getName(), KeyPairGen.MlDsa65::new,
+                    "2.16.840.1.101.3.4.3.18", "OID.2.16.840.1.101.3.4.3.18");
             putService("KeyPairGenerator", "ML-DSA-87",
-                    KeyPairGen.MlDsa87.class.getName(), KeyPairGen.MlDsa87::new);
+                    KeyPairGen.MlDsa87.class.getName(), KeyPairGen.MlDsa87::new,
+                    "2.16.840.1.101.3.4.3.19", "OID.2.16.840.1.101.3.4.3.19");
         }
 
         // Mac Implementations
@@ -893,13 +899,18 @@ public final class JipherJCE extends Provider {
         }
         if (Capabilities.isMlDsaSupported()) {
             putService("Signature", "ML-DSA",
-                    NoDigestSig.MLDSASig.class.getName(), NoDigestSig.MLDSASig::new);
+                    NoDigestSig.MlDsaSig.class.getName(), NoDigestSig.MlDsaSig::new);
             putService("Signature", "ML-DSA-44",
-                    NoDigestSig.MLDSASig44.class.getName(), NoDigestSig.MLDSASig44::new);
+                    NoDigestSig.MlDsaSig44.class.getName(), NoDigestSig.MlDsaSig44::new,
+                    "2.16.840.1.101.3.4.3.17", "OID.2.16.840.1.101.3.4.3.17");
             putService("Signature", "ML-DSA-65",
-                    NoDigestSig.MLDSASig65.class.getName(), NoDigestSig.MLDSASig65::new);
+                    NoDigestSig.MlDsaSig65.class.getName(), NoDigestSig.MlDsaSig65::new,
+                    "2.16.840.1.101.3.4.3.18", "OID.2.16.840.1.101.3.4.3.18");
             putService("Signature", "ML-DSA-87",
-                    NoDigestSig.MLDSASig87.class.getName(), NoDigestSig.MLDSASig87::new);
+                    NoDigestSig.MlDsaSig87.class.getName(), NoDigestSig.MlDsaSig87::new,
+                    "2.16.840.1.101.3.4.3.19", "OID.2.16.840.1.101.3.4.3.19");
+            putService("Signature", "ML-DSA-EXTERNAL-MU",
+                    NoDigestSig.MlDsaSigExternalMu.class.getName(), NoDigestSig.MlDsaSigExternalMu::new);
         }
     }
 

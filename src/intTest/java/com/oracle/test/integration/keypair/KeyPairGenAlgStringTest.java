@@ -45,12 +45,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.Assert;
+import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
+import com.oracle.jiphertest.util.FipsProviderInfoUtil;
 import com.oracle.jiphertest.util.ProviderUtil;
 
 @RunWith(Parameterized.class)
@@ -75,6 +78,15 @@ public class KeyPairGenAlgStringTest {
                 new Object[]{
                         "RSASSA-PSS", new String[]{"PSS",
                                                    "OID.1.2.840.113549.1.1.10", "1.2.840.113549.1.1.10"}
+                },
+                new Object[]{
+                        "ML-DSA-44", new String[]{"OID.2.16.840.1.101.3.4.3.17", "2.16.840.1.101.3.4.3.17"}
+                },
+                new Object[]{
+                        "ML-DSA-65", new String[]{"OID.2.16.840.1.101.3.4.3.18", "2.16.840.1.101.3.4.3.18"}
+                },
+                new Object[]{
+                        "ML-DSA-87", new String[]{"OID.2.16.840.1.101.3.4.3.19", "2.16.840.1.101.3.4.3.19"}
                 }
         );
     }
@@ -83,6 +95,8 @@ public class KeyPairGenAlgStringTest {
     private final String[] aliases;
 
     public KeyPairGenAlgStringTest(String alg, String[] aliases) {
+        Assume.assumeTrue(FipsProviderInfoUtil.isMlDsaSupported() ||
+                !(alg.toUpperCase(Locale.ENGLISH).contains("ML-DSA")));
         this.alg = alg;
         this.aliases = aliases;
     }

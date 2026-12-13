@@ -90,7 +90,7 @@ public class EvpPkeySignatureVectorTest extends EvpTest {
 
     static boolean isAcceptableSignature(Object[] param) {
         String alg = ((SignatureTestVector) param[1]).getAlg().toUpperCase();
-        return alg.startsWith("NONE") || alg.equals("ML-DSA");
+        return alg.startsWith("NONE");
     }
 
     static boolean isDeterministic(String alg) {
@@ -108,8 +108,6 @@ public class EvpPkeySignatureVectorTest extends EvpTest {
 
         if (this.alg.contains("withDSA")) {
             Assume.assumeTrue(FipsProviderInfoUtil.isDSASupported());
-        } else if (this.alg.equals("ML-DSA")) {
-            Assume.assumeTrue(FipsProviderInfoUtil.isMLDSASupported());
         }
     }
 

@@ -260,11 +260,11 @@ public abstract class PkeyCtx {
             }
         }
 
-        public void signMessageInit() throws InvalidKeyException {
+        public void signMessageInit(OSSL_PARAM... params) throws InvalidKeyException {
             try {
                 assert (this.evpPkeyCtx.isA("ML-DSA-44") || this.evpPkeyCtx.isA("ML-DSA-65")
                         || this.evpPkeyCtx.isA("ML-DSA-87"));
-                this.evpPkeyCtx.signMessageInit();
+                this.evpPkeyCtx.signMessageInit(params);
             } catch (OpenSslException e) {
                 throw new InvalidKeyException("Failed to initialize pkey ctx for signing", e);
             }
@@ -278,11 +278,11 @@ public abstract class PkeyCtx {
             }
         }
 
-        public void verifyMessageInit() throws InvalidKeyException {
+        public void verifyMessageInit(OSSL_PARAM... params) throws InvalidKeyException {
             try {
                 assert (this.evpPkeyCtx.isA("ML-DSA-44") || this.evpPkeyCtx.isA("ML-DSA-65")
                         || this.evpPkeyCtx.isA("ML-DSA-87"));
-                this.evpPkeyCtx.verifyMessageInit();
+                this.evpPkeyCtx.verifyMessageInit(params);
             } catch (OpenSslException e) {
                 throw new InvalidKeyException("Failed to initialize pkey ctx for verifying", e);
             }
