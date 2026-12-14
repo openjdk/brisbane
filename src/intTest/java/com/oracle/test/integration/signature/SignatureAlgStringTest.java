@@ -43,6 +43,7 @@ package com.oracle.test.integration.signature;
 import java.security.Provider;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Locale;
 
 import org.junit.Assert;
 import org.junit.Assume;
@@ -127,6 +128,15 @@ public class SignatureAlgStringTest {
             new Object[]{
                     "RSASSA-PSS", new String[]{"PSS",
                                                "OID.1.2.840.113549.1.1.10", "1.2.840.113549.1.1.10"}
+            },
+            new Object[]{
+                    "ML-DSA-44", new String[]{"OID.2.16.840.1.101.3.4.3.17", "2.16.840.1.101.3.4.3.17"}
+            },
+            new Object[]{
+                    "ML-DSA-65", new String[]{"OID.2.16.840.1.101.3.4.3.18", "2.16.840.1.101.3.4.3.18"}
+            },
+            new Object[]{
+                    "ML-DSA-87", new String[]{"OID.2.16.840.1.101.3.4.3.19", "2.16.840.1.101.3.4.3.19"}
             }
         );
     }
@@ -135,9 +145,11 @@ public class SignatureAlgStringTest {
     private final String[] aliases;
 
     public SignatureAlgStringTest(String alg, String[] aliases) {
-        Assume.assumeTrue(FipsProviderInfoUtil.isSHA1DigestSignatureSupported() || !alg.toUpperCase().contains("SHA1"));
+        Assume.assumeTrue(FipsProviderInfoUtil.isSHA1DigestSignatureSupported() || !alg.toUpperCase(Locale.ENGLISH).contains("SHA1"));
         Assume.assumeTrue(FipsProviderInfoUtil.isDSASupported() ||
-                !(alg.toUpperCase().contains("DSA") && !alg.toUpperCase().contains("ECDSA")));
+                !(alg.toUpperCase(Locale.ENGLISH).contains("WITHDSA") && !alg.toUpperCase(Locale.ENGLISH).contains("ECDSA")));
+        Assume.assumeTrue(FipsProviderInfoUtil.isMlDsaSupported() ||
+                !(alg.toUpperCase(Locale.ENGLISH).contains("ML-DSA")));
         this.alg = alg;
         this.aliases = aliases;
     }

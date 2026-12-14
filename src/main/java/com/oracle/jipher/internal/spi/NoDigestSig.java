@@ -57,6 +57,8 @@ import com.oracle.jipher.internal.key.JceMlPrivateKey.JceMlDsaPrivateKey;
 import com.oracle.jipher.internal.key.JceMlPublicKey.JceMlDsaPublicKey;
 import com.oracle.jipher.internal.key.JceRsaPrivateKey;
 import com.oracle.jipher.internal.key.JceRsaPublicKey;
+import com.oracle.jipher.internal.openssl.EVP_PKEY;
+import com.oracle.jipher.internal.openssl.OSSL_PARAM;
 import com.oracle.jipher.internal.openssl.OsslArena;
 import com.oracle.jipher.internal.openssl.Pkey;
 import com.oracle.jipher.internal.openssl.PkeyCtx;
@@ -119,15 +121,20 @@ public abstract class NoDigestSig extends SignatureSpi {
         ctx.signInit();
     }
 
+    protected byte[] validateAndFetchData() throws SignatureException {
+        byte[] bb = this.tbs.toByteArray();
+        if (bb.length == 0) {
+            throw new SignatureException("No input bytes.");
+        }
+        return bb;
+    }
+
     @Override
     public byte[] engineSign() throws SignatureException {
         initIfRequired();
         try (OsslArena confinedArena = OsslArena.ofConfined()) {
             PkeyCtx.Signature ctx = new PkeyCtx.Signature(this.lastPkey, confinedArena);
-            byte[] bb = this.tbs.toByteArray();
-            if (bb.length == 0) {
-                throw new SignatureException("No input bytes.");
-            }
+            byte[] bb = validateAndFetchData();
             signInit(ctx);
             return ctx.sign(bb, 0, bb.length);
         } catch (InvalidKeyException e) {
@@ -162,7 +169,7 @@ public abstract class NoDigestSig extends SignatureSpi {
                 throw new SignatureException("Signature must not be zero length");
             }
             PkeyCtx.Signature ctx = new PkeyCtx.Signature(this.lastPkey, confinedArena);
-            byte[] bb = this.tbs.toByteArray();
+            byte[] bb = validateAndFetchData();
             verifyInit(ctx);
             return ctx.verify(sigBytes, offset, len, bb, 0, bb.length);
         } catch (InvalidKeyException e) {
@@ -287,13 +294,13 @@ public abstract class NoDigestSig extends SignatureSpi {
     /**
      * ML-DSA Signatures.
      */
-    public static sealed class MLDSASig extends NoDigestSig permits MLDSASig44, MLDSASig65, MLDSASig87 {
+    public static sealed class MlDsaSig extends NoDigestSig permits MlDsaSig44, MlDsaSig65, MlDsaSig87, MlDsaSigExternalMu {
 
-        public MLDSASig() {
+        public MlDsaSig() {
             this(new MlDsaKeyFactory());
         }
 
-        MLDSASig(MlDsaKeyFactory kf) {
+        MlDsaSig(MlDsaKeyFactory kf) {
             this.kf = kf;
         }
 
@@ -324,7 +331,7 @@ public abstract class NoDigestSig extends SignatureSpi {
         }
 
         @Override
-        protected final void signInit(Signature ctx) throws InvalidKeyException {
+        protected void signInit(Signature ctx) throws InvalidKeyException {
             ctx.signMessageInit();
         }
 
@@ -334,20 +341,44 @@ public abstract class NoDigestSig extends SignatureSpi {
         }
     }
 
-    public static final class MLDSASig44 extends MLDSASig {
-        public MLDSASig44() {
+    public static final class MlDsaSigExternalMu extends MlDsaSig {
+
+        @Override
+        protected void signInit(Signature ctx) throws InvalidKeyException {
+            OSSL_PARAM externalMu = OSSL_PARAM.of(EVP_PKEY.SIGNATURE_PARAM_MU, 1);
+            ctx.signMessageInit(externalMu);
+        }
+
+        @Override
+        protected void verifyInit(Signature ctx) throws InvalidKeyException {
+            OSSL_PARAM externalMu = OSSL_PARAM.of(EVP_PKEY.SIGNATURE_PARAM_MU, 1);
+            ctx.verifyMessageInit(externalMu);
+        }
+
+        @Override
+        protected byte[] validateAndFetchData() throws SignatureException {
+            byte[] bb = super.validateAndFetchData();
+            if (bb.length != 64) {
+                throw new SignatureException("Invalid mu value");
+            }
+            return bb;
+        }
+    }
+
+    public static final class MlDsaSig44 extends MlDsaSig {
+        public MlDsaSig44() {
             super(new MlDsaKeyFactory44());
         }
     }
 
-    public static final class MLDSASig65 extends MLDSASig {
-        public MLDSASig65() {
+    public static final class MlDsaSig65 extends MlDsaSig {
+        public MlDsaSig65() {
             super(new MlDsaKeyFactory65());
         }
     }
 
-    public static final class MLDSASig87 extends MLDSASig {
-        public MLDSASig87() {
+    public static final class MlDsaSig87 extends MlDsaSig {
+        public MlDsaSig87() {
             super(new MlDsaKeyFactory87());
         }
     }

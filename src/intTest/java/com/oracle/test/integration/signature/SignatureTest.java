@@ -890,4 +890,40 @@ public abstract class SignatureTest {
 
     }
 
+    public static class MlDsaExternalMu {
+        PrivateKey privKey;
+        PublicKey pubKey;
+        SignatureTestVector tv;
+        KeyPairTestData kp;
+        Signature sig;
+
+        @Before
+        public void setUp() throws Exception {
+            Assume.assumeTrue(FipsProviderInfoUtil.isMlDsaSupported());
+            String alg = "ML-DSA-EXTERNAL-MU";
+            tv = TestData.getFirst(SignatureTestVector.class, alg(alg));
+            kp = TestData.getFirst(KeyPairTestData.class, keyId(tv.getKeyId()));
+            privKey = KeyUtil.loadPrivate(kp.getAlg(), kp.getPriv());
+            pubKey = KeyUtil.loadPublic(kp.getAlg(), kp.getPub());
+            sig = ProviderUtil.getSignature(alg);
+        }
+
+        @Test(expected = SignatureException.class)
+        public void testInvalidMuLengthSigning() throws Exception {
+            sig.initSign(privKey);
+            byte[] mutatedMu = new byte[65];
+            System.arraycopy(tv.getData(), 0, mutatedMu, 0, 64);
+            sig.update(mutatedMu);
+            sig.sign();
+        }
+
+        @Test(expected = SignatureException.class)
+        public void testInvalidMuLengthVerifying() throws Exception {
+            sig.initVerify(pubKey);
+            byte[] mutatedMu = new byte[65];
+            System.arraycopy(tv.getData(), 0, mutatedMu, 0, 64);
+            sig.update(mutatedMu);
+            sig.verify(tv.getSignature());
+        }
+    }
 }
