@@ -899,6 +899,7 @@ public abstract class SignatureTest {
 
         @Before
         public void setUp() throws Exception {
+            Assume.assumeTrue(FipsProviderInfoUtil.isMlDsaSupported());
             String alg = "ML-DSA-EXTERNAL-MU";
             tv = TestData.getFirst(SignatureTestVector.class, alg(alg));
             kp = TestData.getFirst(KeyPairTestData.class, keyId(tv.getKeyId()));
@@ -918,7 +919,7 @@ public abstract class SignatureTest {
 
         @Test(expected = SignatureException.class)
         public void testInvalidMuLengthVerifying() throws Exception {
-            sig.initSign(privKey);
+            sig.initVerify(pubKey);
             byte[] mutatedMu = new byte[65];
             System.arraycopy(tv.getData(), 0, mutatedMu, 0, 64);
             sig.update(mutatedMu);

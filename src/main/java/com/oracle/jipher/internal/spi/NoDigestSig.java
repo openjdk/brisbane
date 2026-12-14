@@ -356,7 +356,7 @@ public abstract class NoDigestSig extends SignatureSpi {
         }
 
         @Override
-        protected final byte[] validateAndFetchData() throws SignatureException {
+        protected byte[] validateAndFetchData() throws SignatureException {
             byte[] bb = super.validateAndFetchData();
             if (bb.length != 64) {
                 throw new SignatureException("Invalid mu value");
